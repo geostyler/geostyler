@@ -110,6 +110,7 @@
     "@vitejs/plugin-react": "4.7.0",
     "@vitest/coverage-istanbul": "^3.2.0",
     "buffer": "^6.0.3",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "core-js": "^3.42.0",
     "css-loader": "^7.1.2",
     "eslint": "^10.0.0",
@@ -140,9 +141,6 @@
     "ol": ">=6.x",
     "react": ">=16.x",
     "react-dom": ">=16.x"
-  },
-  "overrides": {
-    "conventional-changelog-conventionalcommits": ">= 8.0.0"
   },
   "funding": "https://opencollective.com/geostyler"
 }
