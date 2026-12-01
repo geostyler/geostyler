@@ -1,3 +1,18 @@
+## [18.7.0](https://github.com/geostyler/geostyler/compare/v18.6.0...v18.7.0) (2026-12-01)
+
+### Features
+
+* configurable decimal seperator for NumberInputField ([33cebb6](https://github.com/geostyler/geostyler/commit/33cebb6550755375b3aa97694ad6a11f0f77b730))
+
+### Bug Fixes
+
+* add missing localizations ([b44ff15](https://github.com/geostyler/geostyler/commit/b44ff151b99a97307937dc707be9304c72cb5a2a))
+* allow input of numerical values in autocomplete ([92bff93](https://github.com/geostyler/geostyler/commit/92bff9332d457f6a3fb2da7c2b9422cc0a6b403d))
+* browser build and its imports ([#2860](https://github.com/geostyler/geostyler/issues/2860)) ([02ac670](https://github.com/geostyler/geostyler/commit/02ac670a6a71a5c4ad6d1fe6a805789df832f8b2))
+* **deps:** upgrades deprecated ESLint ([6fac381](https://github.com/geostyler/geostyler/commit/6fac3815796530892ccd6084a4ca97ec0c87224c))
+* remove override for conventional-changelog-conventionalcommit ([0825d4c](https://github.com/geostyler/geostyler/commit/0825d4c7ea180d6d50811981bd932048a522f2ce))
+* update Discord notification message format ([a95d95b](https://github.com/geostyler/geostyler/commit/a95d95b6dab1910712c11e84f7e011b4aa656bdf))
+
 ## [18.6.0](https://github.com/geostyler/geostyler/compare/v18.5.1...v18.6.0) (2026-05-20)
 
 ### Features
