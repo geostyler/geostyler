@@ -39,8 +39,7 @@ import {
   Symbolizer,
   FillSymbolizer,
   PointSymbolizer,
-  GraphicType,
-  Expression
+  GraphicType
 } from 'geostyler-style';
 
 import { ColorField, ColorFieldProps } from '../Field/ColorField/ColorField';
@@ -145,7 +144,7 @@ export const FillEditor: React.FC<FillEditorProps> = (props) => {
     }
   };
 
-  const onOutlineWidthChange = (value: Expression<FillSymbolizer['outlineWidth']>) => {
+  const onOutlineWidthChange = (value: FillSymbolizer['outlineWidth']) => {
     const symbolizerClone: FillSymbolizer = _cloneDeep(symbolizer);
     symbolizerClone.outlineWidth = value;
     if (onSymbolizerChange) {
