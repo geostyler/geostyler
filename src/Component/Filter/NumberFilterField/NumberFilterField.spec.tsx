@@ -26,7 +26,6 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-import React from 'react';
 import { fireEvent, render } from '@testing-library/react';
 import { NumberFilterField } from './NumberFilterField';
 import { vi } from 'vitest';
@@ -56,6 +55,40 @@ describe('NumberFilterField', () => {
   });
 
   describe('AutoComplete', () => {
+    const renderWithValues = (values: number[]) => {
+      const data = TestUtil.getDummyGsData();
+      const feature = data.exampleFeatures.features[0];
+      data.exampleFeatures.features = values.map(foo => ({
+        ...feature,
+        properties: {
+          ...feature.properties,
+          foo
+        }
+      }));
+
+      return render(
+        <GeoStylerContext.Provider value={{data}}>
+          <NumberFilterField selectedAttribute="foo" />
+        </GeoStylerContext.Provider>
+      );
+    };
+
+    it('offers unique sample values for numeric attributes', async() => {
+      const field = renderWithValues([1, 1]);
+      const input = await field.findByRole('combobox');
+      fireEvent.change(input, { target: { value: '1' }});
+      expect(await field.findAllByRole('option')).toHaveLength(1);
+    });
+
+    it('includes zero as a numeric sample value', async() => {
+      const field = renderWithValues([0, 0]);
+      const input = await field.findByRole('combobox');
+      fireEvent.change(input, { target: { value: '0' }});
+      const options = await field.findAllByRole('option');
+      expect(options).toHaveLength(1);
+      expect(options[0]).toHaveTextContent('0');
+    });
+
     it.each([',', '.'])('accepts "0%s25" with matching decimalSeparator', async(sep) => {
       const onChangeMock = vi.fn();
       const field = render(

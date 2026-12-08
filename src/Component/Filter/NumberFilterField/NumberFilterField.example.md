@@ -30,6 +30,8 @@
 
 This demonstrates the usage of the `NumberFilterField` component.
 
+Basic usage without sample data:
+
 ```jsx
 import React, { useState } from "react";
 import { NumberFilterField } from "geostyler";
@@ -47,3 +49,54 @@ function NumberFilterFieldExample() {
 
 <NumberFilterFieldExample />;
 ```
+
+With sample data, the component offers numeric values found in the features.
+Repeated values appear only once:
+
+```jsx
+import React, { useState } from "react";
+import { GeoStylerContext, NumberFilterField } from "geostyler";
+
+function NumberFilterFieldExample() {
+  const [value, setValue] = useState();
+
+  const context = {
+    data: {
+      schema: {
+        type: "object",
+        properties: {
+          population: { type: "number" },
+        },
+      },
+      exampleFeatures: {
+        type: "FeatureCollection",
+        features: [12, 12, 24, 0].map((population, index) => ({
+          type: "Feature",
+          id: index,
+          properties: { population },
+          geometry: {
+            type: "Point",
+            coordinates: [index, 0],
+          },
+        })),
+      },
+    },
+  };
+
+  return (
+    <GeoStylerContext.Provider value={context}>
+      <NumberFilterField
+        selectedAttribute="population"
+        value={value}
+        onValueChange={setValue}
+      />
+      <div>Current value: {value === undefined ? "-" : value}</div>
+    </GeoStylerContext.Provider>
+  );
+}
+
+<NumberFilterFieldExample />;
+```
+
+Try entering `12` to see the `12` suggestion only once, even though it occurs in
+two features. Entering `0` also shows the zero-valued sample.
