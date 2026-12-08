@@ -26,7 +26,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Button, Modal, ModalProps } from 'antd';
 import './FilterEditorWindow.css';
@@ -55,6 +55,11 @@ export const FilterEditorWindow: React.FC<FilterEditorWindowProps> = ({
   const locale = useGeoStylerLocale('FilterEditorWindow');
 
   const [filterClone, setFilterClone] = useState<Filter>();
+  useEffect(() => {
+    if (passThroughProps.open) {
+      setFilterClone(filter);
+    }
+  }, [filter, passThroughProps.open]);
 
   const handleCancel = () => {
     setFilterClone(filter);
