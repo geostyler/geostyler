@@ -27,7 +27,6 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-import React from 'react';
 import { render, RenderResult } from '@testing-library/react';
 import { RuleTable } from './RuleTable';
 import TestUtil from '../../Util/TestUtil';
@@ -130,17 +129,29 @@ describe('RuleTable', () => {
           <RuleTable rules={rulesWithScales} />
         </GeoStylerContext.Provider>
       );
-      const minScaleDenominators = ruleTable.container.querySelectorAll<HTMLInputElement>('input[name=min-scale-denominator]');
-      minScaleDenominators.forEach((_, index) => {
-        const value = rulesWithScales[index].scaleDenominator?.min ?? undefined;
-        expect(minScaleDenominators[index].value).toEqual(value ? `${value}` : '');
+      const scaleDenominatorInputs = ruleTable.container.querySelectorAll<HTMLInputElement>('.gs-scaledenominator input');
+      rulesWithScales.forEach((rule, index) => {
+        expect(scaleDenominatorInputs[index * 2].value).toBe(
+          rule.scaleDenominator?.min ? `${rule.scaleDenominator.min}` : ''
+        );
+        expect(scaleDenominatorInputs[index * 2 + 1].value).toBe(
+          rule.scaleDenominator?.max ? `${rule.scaleDenominator.max}` : ''
+        );
       });
 
-      const maxScaleDenominators = ruleTable.container.querySelectorAll<HTMLInputElement>('input[name=max-scale-denominator]');
-      maxScaleDenominators.forEach((_, index) => {
-        const value = rulesWithScales[index].scaleDenominator?.max ?? undefined;
-        expect(maxScaleDenominators[index].value).toEqual(value ? `${value}` : '');
-      });
+      const updatedRules = rulesWithScales.map((rule, index) => index === 0 ? {
+        ...rule,
+        scaleDenominator: { min: 34, max: 56 }
+      } : rule);
+      ruleTable.rerender(
+        <GeoStylerContext.Provider value={{data}}>
+          <RuleTable rules={updatedRules} />
+        </GeoStylerContext.Provider>
+      );
+
+      const updatedScaleDenominatorInputs = ruleTable.container.querySelectorAll<HTMLInputElement>('.gs-scaledenominator input');
+      expect(updatedScaleDenominatorInputs[0].value).toBe('34');
+      expect(updatedScaleDenominatorInputs[1].value).toBe('56');
     });
   });
 

@@ -27,7 +27,7 @@
  */
 
 import { Col, Form, InputNumber, Row } from 'antd';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import { cloneDeep as _cloneDeep } from '../../Util/NativeUtil';
 
@@ -89,6 +89,13 @@ export const InputScaleDenominator: React.FC<InputScaleDenominatorProps> = ({
   };
 
   const [form] = Form.useForm();
+
+  useEffect(() => {
+    form.setFieldsValue({
+      'min-scale-denominator': minValue,
+      'max-scale-denominator': maxValue
+    });
+  }, [form, minValue, maxValue]);
 
   return (
     <div className="gs-scaledenominator">
