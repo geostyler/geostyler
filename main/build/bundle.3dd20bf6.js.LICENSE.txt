@@ -33,8 +33,6 @@ object-assign
 
 /*! clipboard-copy. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> */
 
-/*! http://mths.be/fromcodepoint v0.1.0 by @mathias */
-
 /*! https://mths.be/regenerate v1.4.2 by @mathias | MIT license */
 
 /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
