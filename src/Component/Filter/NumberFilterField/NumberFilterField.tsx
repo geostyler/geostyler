@@ -94,8 +94,11 @@ export const NumberFilterField: React.FC<NumberFilterFieldProps> = ({
     const features = data?.exampleFeatures?.features;
     features.forEach((feature: Feature) => {
       const sampleValue = _get(feature, `properties[${selectedAttribute}]`);
-      if (sampleValue && sampleValues.indexOf(sampleValue) === -1) {
-        sampleValues.push(`${sampleValue}`);
+      if (sampleValue !== undefined && sampleValue !== null) {
+        const sampleValueString = String(sampleValue);
+        if (!sampleValues.includes(sampleValueString)) {
+          sampleValues.push(sampleValueString);
+        }
       }
     });
   }
