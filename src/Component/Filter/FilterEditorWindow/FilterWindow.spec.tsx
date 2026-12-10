@@ -26,8 +26,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-import React from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { FilterEditorWindow } from './FilterEditorWindow';
 
 describe('FilterEditorWindow', () => {
@@ -39,6 +38,17 @@ describe('FilterEditorWindow', () => {
   it('renders correctly', () => {
     const field = render(<FilterEditorWindow />);
     expect(field.container).toBeInTheDocument();
+  });
+
+  it('shows the provided filter when opened for the first time', async() => {
+    render(
+      <FilterEditorWindow
+        open={true}
+        filter={['==', 'name', 'Berlin']}
+      />
+    );
+
+    expect(await screen.findByDisplayValue('Berlin')).toBeInTheDocument();
   });
 
 });
