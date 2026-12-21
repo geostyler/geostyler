@@ -132,10 +132,10 @@ describe('RuleTable', () => {
       const scaleDenominatorInputs = ruleTable.container.querySelectorAll<HTMLInputElement>('.gs-scaledenominator input');
       rulesWithScales.forEach((rule, index) => {
         expect(scaleDenominatorInputs[index * 2].value).toBe(
-          rule.scaleDenominator?.min ? `${rule.scaleDenominator.min}` : ''
+          rule.scaleDenominator?.min != null ? `${rule.scaleDenominator.min}` : ''
         );
         expect(scaleDenominatorInputs[index * 2 + 1].value).toBe(
-          rule.scaleDenominator?.max ? `${rule.scaleDenominator.max}` : ''
+          rule.scaleDenominator?.max != null ? `${rule.scaleDenominator.max}` : ''
         );
       });
 
