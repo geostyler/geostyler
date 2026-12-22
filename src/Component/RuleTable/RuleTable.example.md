@@ -54,7 +54,11 @@ function RuleTableExample() {
             wellKnownName: "circle",
             color: 'red'
           }
-        ]
+        ],
+        "scaleDenominator": {
+          "min": 0,
+          "max": 5000
+        }
       }
   ]);
 

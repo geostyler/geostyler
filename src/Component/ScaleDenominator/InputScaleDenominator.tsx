@@ -27,7 +27,7 @@
  */
 
 import { Col, Form, InputNumber, Row } from 'antd';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import { cloneDeep as _cloneDeep } from '../../Util/NativeUtil';
 
@@ -56,8 +56,8 @@ export const InputScaleDenominator: React.FC<InputScaleDenominatorProps> = ({
 }) => {
   const locale = useGeoStylerLocale('RuleTable');
 
-  const minValue = scaleDenominator?.min ? parseFloat(scaleDenominator.min as any) : undefined;
-  const maxValue = scaleDenominator?.max ? parseFloat(scaleDenominator.max as any) : undefined;
+  const minValue = scaleDenominator?.min != null ? parseFloat(scaleDenominator.min as any) : undefined;
+  const maxValue = scaleDenominator?.max != null ? parseFloat(scaleDenominator.max as any) : undefined;
 
   /**
    * Reacts on changing min scale and pushes the updated scaleDenominator to the 'onChange' function
@@ -90,6 +90,13 @@ export const InputScaleDenominator: React.FC<InputScaleDenominatorProps> = ({
 
   const [form] = Form.useForm();
 
+  useEffect(() => {
+    form.setFieldsValue({
+      'min-scale-denominator': minValue,
+      'max-scale-denominator': maxValue
+    });
+  }, [form, minValue, maxValue]);
+
   return (
     <div className="gs-scaledenominator">
       <Form form={form}>
@@ -118,7 +125,7 @@ export const InputScaleDenominator: React.FC<InputScaleDenominatorProps> = ({
                 ({ getFieldValue }) => ({
                   validator(_, value) {
                     const minScaleDenominator = getFieldValue('min-scale-denominator');
-                    if (value && minValue && value < minScaleDenominator) {
+                    if (value != null && minScaleDenominator != null && value < minScaleDenominator) {
                       return Promise.reject(locale.errorMaxScaleGreaterThanMinScale);
                     }
                     return Promise.resolve();
