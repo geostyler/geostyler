@@ -27,7 +27,9 @@
  */
 
 import React from 'react';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
+import { Filter } from 'geostyler-style';
+import { vi } from 'vitest';
 import { FilterTree } from './FilterTree';
 
 describe('FilterTree', () => {
@@ -39,5 +41,20 @@ describe('FilterTree', () => {
   it('renders correctly', () => {
     const field = render(<FilterTree />);
     expect(field.container).toBeInTheDocument();
+  });
+
+  it('keeps all filters if one is dropped on the root', () => {
+    const filter: Filter = ['&&', ['==', 'name', 'a'], ['==', 'name', 'b']];
+    const onFilterChange = vi.fn();
+    const field = render(<FilterTree filter={filter} onFilterChange={onFilterChange} />);
+    const root = field.container.querySelector('.and-filter .ant-tree-node-content-wrapper');
+    const first = field.container.querySelector('.comparison-filter .ant-tree-node-content-wrapper');
+
+    fireEvent.dragStart(first);
+    fireEvent.dragEnter(root);
+    fireEvent.dragOver(root);
+    fireEvent.drop(root);
+
+    expect(onFilterChange).toHaveBeenCalledWith(['&&', ['==', 'name', 'b'], ['==', 'name', 'a']]);
   });
 });

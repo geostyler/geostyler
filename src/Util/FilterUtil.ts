@@ -265,6 +265,18 @@ class FilterUtil {
   }
 
   /**
+   * Splits a position string into the position of the parent and the index
+   * within the parent, e.g. '[2][10]' into '[2]' and 10.
+   */
+  static splitPosition(position: string): { parentPosition: string; index: number } {
+    const lastBracket = position.lastIndexOf('[');
+    return {
+      parentPosition: position.substring(0, lastBracket),
+      index: parseInt(position.substring(lastBracket + 1), 10)
+    };
+  }
+
+  /**
    * Returns the filter at a specific position.
    */
   static getFilterAtPosition(rootFilter: Filter, position: string) {
@@ -283,15 +295,13 @@ class FilterUtil {
       throw new Error(`Passed filter is not an array: ${filter}`);
     }
     const newFilter = structuredClone(filter);
-    const dragNodeSubPosition = position.substr(position.length - 3);
-    const dragNodeIndex = parseInt(dragNodeSubPosition.slice(1, 2), 10);
-    const parentPosition = position.substring(0, position.length - 3);
+    const { parentPosition, index } = FilterUtil.splitPosition(position);
 
     let parentFilter = newFilter;
     if (parentPosition !== '') {
       parentFilter = _get(newFilter, parentPosition);
     }
-    parentFilter.splice(dragNodeIndex, 1);
+    parentFilter.splice(index, 1);
     return newFilter;
   }
 
@@ -307,9 +317,10 @@ class FilterUtil {
     if (!Array.isArray(baseFilter) || !Array.isArray(insertFilter)) {
       throw new Error(`Can not insert Filter ${insertFilter} into ${baseFilter}. Arrays are required.`);
     }
-    const dropTargetParentPosition = position.substring(0, position.length - 3);
-    const dropTargetSubPosition = position.substring(position.length - 3);
-    const dropTargetSubIndex = parseInt(dropTargetSubPosition.slice(1, 2), 10);
+    const {
+      parentPosition: dropTargetParentPosition,
+      index: dropTargetSubIndex
+    } = FilterUtil.splitPosition(position);
     const dropTargetIsComparison = !['&&', '||', '!'].includes(insertFilter[0]);
     const newFilter: Filter = structuredClone(baseFilter);
 
@@ -325,6 +336,41 @@ class FilterUtil {
       }
     } else {
       newSubFilter.push(insertFilter);
+    }
+
+    return newFilter;
+  }
+
+  /**
+   * Moves the subfilter at dragPosition to dropPosition. A comparison filter is
+   * placed in front of the filter at dropPosition (or behind it, if that is the
+   * last one), any other filter at the end of the same parent. An empty
+   * dropPosition stands for the root filter, the subfilter becomes its last child.
+   */
+  static moveFilter(rootFilter: Filter, dragPosition: string, dropPosition: string): Filter {
+    const newFilter: any = structuredClone(rootFilter);
+    const { parentPosition: dragParentPosition } = FilterUtil.splitPosition(dragPosition);
+    const { parentPosition: dropParentPosition, index: dropIndex } = FilterUtil.splitPosition(dropPosition);
+
+    const draggedFilter = _get(newFilter, dragPosition);
+    const dragParent = _get(newFilter, dragParentPosition);
+    const dropParent = _get(newFilter, dropParentPosition);
+
+    // a negation can only have a single child
+    if (dragPosition === dropPosition || (dropParent[0] === '!' && dropParent !== dragParent)) {
+      return newFilter;
+    }
+
+    const isNested = FilterUtil.nestingOperators.includes(draggedFilter[0]);
+    const isLast = dropIndex === dropParent.length - 1;
+    const insertIndex = dropPosition === '' || isNested || isLast ? dropParent.length : dropIndex;
+    dropParent.splice(insertIndex, 0, structuredClone(draggedFilter));
+
+    // the positions may have changed, so the filter to remove is looked up by its reference
+    dragParent.splice(dragParent.indexOf(draggedFilter), 1);
+    if (dragParent.length === 1) {
+      const dragGrandParent = _get(newFilter, FilterUtil.splitPosition(dragParentPosition).parentPosition);
+      dragGrandParent.splice(dragGrandParent.indexOf(dragParent), 1);
     }
 
     return newFilter;
@@ -430,7 +476,7 @@ class FilterUtil {
    *
    */
   static removeFilter = (rootFilter: Filter, position: string) => {
-    const parentPosition = position.substring(0, position.length - 3);
+    const { parentPosition } = FilterUtil.splitPosition(position);
     const parentFilter: Filter = FilterUtil.getFilterAtPosition(rootFilter, parentPosition);
     let newFilter: Filter;
 

@@ -43,7 +43,7 @@ import {
   PlusOutlined
 } from '@ant-design/icons';
 
-import { get as _get, set as _set, isEqual as _isEqual, isBoolean as _isBoolean } from '../../../Util/NativeUtil';
+import { set as _set, isEqual as _isEqual, isBoolean as _isBoolean } from '../../../Util/NativeUtil';
 
 import './FilterTree.css';
 
@@ -293,52 +293,9 @@ export const FilterTree: React.FC<FilterTreeProps & Partial<TreeProps>> = ({
       node
     } = dropObject;
 
-    let newFilter = structuredClone(rootFilter);
-
-    const dragNodePosition = dragNode.props.eventKey;
-    const draggedFilter: Filter = _get(rootFilter, dragNodePosition) as Filter;
-    const dragParentPosition = dragNodePosition.substring(0, dragNodePosition.length - 3);
-    const dragParentFilter: Filter = dragParentPosition === ''
-      ? rootFilter
-      : _get(rootFilter, dragParentPosition) as Filter;
-    const dragPositionArray = FilterUtil.positionStringAsArray(dragNodePosition);
-    const dragSubPosition = dragPositionArray[dragPositionArray.length - 1];
-
-    const dropTargetPosition = node.props.eventKey === '0-0' ? '' : node.props.eventKey;
-    const dropParentPosition = dropTargetPosition.substring(0, dropTargetPosition.length - 3);
-    const dropPositionArray = FilterUtil.positionStringAsArray(dropTargetPosition);
-    const dropSubPosition = dropPositionArray[dropPositionArray.length - 1];
-
-    const sameParent = dragParentPosition === dropParentPosition;
-    const draggedLastRemaingChild = Array.isArray(dragParentFilter) && dragParentFilter.length <= 2;
-    let removePositionArray = structuredClone(dragPositionArray);
-
-    // Get remove position. Calculate the modified indexes after the node is added.
-
-    // We dropped to the root node
-    if (dropTargetPosition === '' || dropParentPosition === '') {
-      const droppedBefore = dropTargetPosition === '' || dropPositionArray[0] < dragPositionArray[0];
-      if (droppedBefore) {
-        removePositionArray[0] = dragPositionArray[0] + 1;
-      }
-    }
-    // We dropped inside the same CompositionFilter
-    if (sameParent) {
-      if (dropSubPosition < dragSubPosition) {
-        const subIndex = removePositionArray.length - 1;
-        removePositionArray[subIndex] = dragSubPosition + 1;
-      }
-    } else {
-      if (draggedLastRemaingChild) {
-        removePositionArray = FilterUtil.positionStringAsArray(dragParentPosition);
-      }
-    }
-
-    const removePosition = FilterUtil.positionArrayAsString(removePositionArray);
-    // Insert into new position
-    newFilter = FilterUtil.insertAtPosition(newFilter, draggedFilter, dropTargetPosition);
-    // Remove from old position
-    newFilter = FilterUtil.removeAtPosition(newFilter, removePosition);
+    const dragPosition = dragNode.props.eventKey;
+    const dropPosition = node.props.eventKey === '0-0' ? '' : node.props.eventKey;
+    const newFilter = FilterUtil.moveFilter(rootFilter, dragPosition, dropPosition);
 
     onFilterChange(newFilter);
   };
