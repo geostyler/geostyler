@@ -515,6 +515,16 @@ describe('FilterUtil', () => {
       const newFilter1 = FilterUtil.removeFilter(filter, '[1]');
       expect(newFilter1).toEqual(got1);
     });
+
+    it('removes a filter at a position with more than one digit', () => {
+      const comparisons: Filter[] = Array.from({ length: 12 }, (_, i) => ['==', 'name', `city${i + 1}`]);
+      const longFilter = ['||', ...comparisons] as Filter;
+      const got = ['||', ...comparisons.filter((_, i) => i !== 9)] as Filter;
+
+      expect(FilterUtil.removeFilter(longFilter, '[10]')).toEqual(got);
+      expect(FilterUtil.removeFilter(['&&', ['==', 'state', 'germany'], longFilter], '[2][10]'))
+        .toEqual(['&&', ['==', 'state', 'germany'], got]);
+    });
   });
 
   describe('changeFilter', () => {
@@ -656,6 +666,36 @@ describe('FilterUtil', () => {
         '[1]'
       );
       expect(newFilter2).toEqual(filter);
+    });
+  });
+
+  describe('moveFilter', () => {
+    const a: Filter = ['==', 'name', 'a'];
+    const b: Filter = ['==', 'name', 'b'];
+    const c: Filter = ['==', 'name', 'c'];
+    const d: Filter = ['==', 'name', 'd'];
+
+    it.each<[string, Filter, string, string, Filter]>([
+      ['in front of a sibling', ['&&', a, b, c], '[3]', '[1]', ['&&', c, a, b]],
+      ['behind the last sibling', ['&&', a, b, c], '[1]', '[3]', ['&&', b, c, a]],
+      ['to the root', ['&&', a, b, c], '[1]', '', ['&&', b, c, a]],
+      ['from a group to the root', ['&&', a, ['||', b, c]], '[2][1]', '', ['&&', a, ['||', c], b]],
+      ['from a group in front of it', ['&&', a, ['||', b, c], d], '[2][1]', '[2]', ['&&', a, b, ['||', c], d]],
+      ['into a group behind it', ['&&', a, ['||', b, c], d], '[1]', '[2][1]', ['&&', ['||', a, b, c], d]],
+      ['a group within its parent', ['&&', a, ['||', b, c], d], '[2]', '[1]', ['&&', a, d, ['||', b, c]]],
+      ['the last filter of a group', ['&&', a, ['!', b], c], '[2][1]', '[1]', ['&&', b, a, c]],
+      ['not into a negation', ['&&', a, ['!', b], c], '[1]', '[2][1]', ['&&', a, ['!', b], c]]
+    ])('moves a filter: %s', (_, rootFilter, dragPosition, dropPosition, got) => {
+      const before = structuredClone(rootFilter);
+      expect(FilterUtil.moveFilter(rootFilter, dragPosition, dropPosition)).toEqual(got);
+      expect(rootFilter).toEqual(before);
+    });
+
+    it('moves filters at positions with more than one digit', () => {
+      const comparisons: Filter[] = Array.from({ length: 12 }, (_, i) => ['==', 'name', `city${i + 1}`]);
+      const [first, ...others] = comparisons;
+      const got = ['||', ...others.slice(0, 9), first, ...others.slice(9)];
+      expect(FilterUtil.moveFilter(['||', ...comparisons] as Filter, '[1]', '[11]')).toEqual(got);
     });
   });
 
