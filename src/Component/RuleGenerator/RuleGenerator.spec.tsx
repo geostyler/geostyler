@@ -30,7 +30,11 @@ import {
   RuleGenerator,
   RuleGeneratorProps
 } from './RuleGenerator';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { VectorData } from 'geostyler-data';
+import { FillSymbolizer, Rule } from 'geostyler-style';
+import { vi } from 'vitest';
+import { GeoStylerContext } from '../../context/GeoStylerContext/GeoStylerContext';
 
 describe('RuleGenerator', () => {
 
@@ -44,6 +48,61 @@ describe('RuleGenerator', () => {
   it('renders correctly', () => {
     const ruleGenerator = render(<RuleGenerator {...props} />);
     expect(ruleGenerator.container).toBeInTheDocument();
+  });
+
+  describe('generates the rules with the selected settings', () => {
+    const data = {
+      schema: { type: 'object', properties: { value: { type: 'number' } } },
+      exampleFeatures: {
+        type: 'FeatureCollection',
+        features: [1, 2, 3, 10, 11, 12, 50, 51, 52, 100, 101, 500].map(value => ({
+          type: 'Feature', geometry: { type: 'Polygon', coordinates: [] }, properties: { value }
+        }))
+      }
+    } as unknown as VectorData;
+
+    const select = (container: HTMLElement, selector: string, option: string) => {
+      fireEvent.mouseDown(container.querySelector(`${selector} .ant-select-selector`));
+      fireEvent.click(screen.getByText(option, { selector: '.ant-select-item-option-content' }));
+    };
+
+    const setup = (classification: string) => {
+      const onRulesChange = vi.fn<(rules: Rule[]) => void>();
+      const { container } = render(
+        <GeoStylerContext.Provider value={{ data }}>
+          <RuleGenerator colorRamps={{ RedBlue: ['#ff0000', '#0000ff'] }} onRulesChange={onRulesChange} />
+        </GeoStylerContext.Provider>
+      );
+      select(container, '.gs-color-ramp-select', 'RedBlue');
+      select(container, '.gs-attribute-combo', 'value (number)');
+      select(container, '.classification-combo', classification);
+      const numberInput = container.querySelector<HTMLInputElement>('.ant-input-number-input');
+      const button = container.querySelector<HTMLButtonElement>('.gs-rule-generator-submit-button');
+      return { container, onRulesChange, numberInput, button };
+    };
+
+    it('uses the color space', () => {
+      const { container, onRulesChange, numberInput, button } = setup('Equal Interval');
+      fireEvent.change(numberInput, { target: { value: '3' } });
+      select(container, '.color-space-select', 'RGB');
+      fireEvent.click(button);
+
+      const colors = onRulesChange.mock.calls[0][0].map(rule => (rule.symbolizers[0] as FillSymbolizer).color);
+      expect(colors).toEqual(['#ff0000', '#800080', '#0000ff']);
+    });
+
+    it('keeps the number of rules for kmeans', () => {
+      const { container, onRulesChange, numberInput, button } = setup('k-Means');
+      fireEvent.change(numberInput, { target: { value: '3' } });
+      fireEvent.click(button);
+      expect(onRulesChange.mock.calls[0][0]).toHaveLength(3);
+      expect(numberInput).toHaveValue('3');
+
+      fireEvent.click(container.querySelector('.ant-switch'));
+      fireEvent.click(button);
+      expect(onRulesChange.mock.calls[1][0]).toHaveLength(4);
+      expect(numberInput).toHaveValue('3');
+    });
   });
 
 });

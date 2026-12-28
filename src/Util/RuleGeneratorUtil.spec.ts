@@ -28,6 +28,8 @@
 
 import RuleGeneratorUtil from './RuleGeneratorUtil';
 import TestUtil from './TestUtil';
+import { VectorData } from 'geostyler-data';
+import { FillSymbolizer } from 'geostyler-style';
 import { cloneDeep as _cloneDeep } from './NativeUtil';
 
 describe('RuleGeneratorUtil', () => {
@@ -59,6 +61,32 @@ describe('RuleGeneratorUtil', () => {
   describe('#generateRules', () => {
     it('is defined', () => {
       expect(RuleGeneratorUtil.generateRules).toBeDefined();
+    });
+
+    it('generates a color for each kmeans class and the else rule', () => {
+      const data = {
+        schema: { type: 'object', properties: { value: { type: 'number' } } },
+        exampleFeatures: {
+          type: 'FeatureCollection',
+          features: [1, 2, 3, 10, 11, 12, 50, 51, 52, 100, 101, 500].map(value => ({
+            type: 'Feature', geometry: null, properties: { value }
+          }))
+        }
+      } as unknown as VectorData;
+      // kmeans finds only 3 classes in these values
+      const rules = RuleGeneratorUtil.generateRules({
+        data,
+        levelOfMeasurement: 'cardinal',
+        classificationMethod: 'kmeans',
+        numberOfRules: 5,
+        attributeName: 'value',
+        colors: ['#ff0000', '#0000ff'],
+        colorSpace: 'rgb',
+        symbolizerKind: 'Fill',
+        elseRule: true
+      });
+      const colors = rules.map(rule => (rule.symbolizers[0] as FillSymbolizer).color);
+      expect(colors).toEqual(['#ff0000', '#aa0055', '#5500aa', '#0000ff']);
     });
   });
 
