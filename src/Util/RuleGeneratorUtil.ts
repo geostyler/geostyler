@@ -168,7 +168,9 @@ class RuleGeneratorUtil {
           case 'kmeans':
             ranges = RuleGeneratorUtil.getRanges(values, numberOfRules, 'k');
             numberOfRules = ranges.length;
-            colors = RuleGeneratorUtil.generateColors(inputColors, numberOfRules, colorSpace);
+            colors = RuleGeneratorUtil.generateColors(
+              inputColors, elseRule ? numberOfRules + 1 : numberOfRules, colorSpace
+            );
             break;
           default:
             break;
@@ -198,7 +200,7 @@ class RuleGeneratorUtil {
         name: 'Else',
         elseRule: true,
         symbolizers: [SymbolizerUtil.generateSymbolizer(symbolizerKind, {
-          color: colors[numberOfColors - 1],
+          color: colors[colors.length - 1],
           wellKnownName
         })]
       });

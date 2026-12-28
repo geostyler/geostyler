@@ -157,6 +157,7 @@ export const RuleGenerator: React.FC<RuleGeneratorProps> = (props) => {
         attributeName,
         classificationMethod,
         colors: colorRamps[colorRamp],
+        colorSpace,
         data,
         levelOfMeasurement,
         numberOfRules,
@@ -166,8 +167,9 @@ export const RuleGenerator: React.FC<RuleGeneratorProps> = (props) => {
       });
 
       if (classificationMethod === 'kmeans') {
-        const ruleLength = elseRule ? rules.length : rules.length - 1;
-        setNumberOfRules(ruleLength);
+        // kmeans may return fewer classes than requested, the else rule is not one of them
+        const numberOfClasses = elseRule ? rules.length - 1 : rules.length;
+        setNumberOfRules(Math.max(numberOfClasses, minNrClasses));
       }
 
       if (onRulesChange) {
